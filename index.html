@@ -1,0 +1,906 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>3-MCPDE·GE 생성·분해·이행 거동 규명 실험설계서</title>
+<style>
+  :root{
+    --navy:#1b2a4a;
+    --navy-light:#2d4270;
+    --accent:#b4813b;
+    --accent-light:#f3e6d2;
+    --bg:#f7f6f3;
+    --paper:#ffffff;
+    --line:#dcd9d2;
+    --text:#232323;
+    --muted:#6b6b6b;
+    --good:#1b8a4a;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    font-family:"Noto Sans KR","Malgun Gothic","Apple SD Gothic Neo",sans-serif;
+    background:var(--bg);
+    color:var(--text);
+    line-height:1.65;
+  }
+  .page{
+    max-width:1080px;
+    margin:0 auto;
+    padding:48px 56px 80px;
+    background:var(--paper);
+    box-shadow:0 0 30px rgba(0,0,0,0.06);
+  }
+  header.doc-header{
+    border-bottom:4px solid var(--navy);
+    padding-bottom:20px;
+    margin-bottom:36px;
+  }
+  .doc-label{
+    font-size:13px;
+    letter-spacing:2px;
+    color:var(--accent);
+    font-weight:700;
+    text-transform:uppercase;
+  }
+  h1.doc-title{
+    font-size:28px;
+    color:var(--navy);
+    margin:8px 0 6px;
+    font-weight:800;
+    line-height:1.4;
+  }
+  .doc-meta{
+    font-size:13px;
+    color:var(--muted);
+    display:flex;
+    gap:24px;
+    flex-wrap:wrap;
+    margin-top:10px;
+  }
+  .doc-meta span b{color:var(--navy-light);}
+
+  nav.toc{
+    background:var(--navy);
+    color:#fff;
+    border-radius:10px;
+    padding:20px 26px;
+    margin-bottom:40px;
+  }
+  nav.toc h2{
+    font-size:14px;
+    letter-spacing:1px;
+    margin:0 0 10px;
+    color:var(--accent-light);
+    text-transform:uppercase;
+  }
+  nav.toc ol{
+    columns:2;
+    column-gap:40px;
+    margin:0;
+    padding-left:20px;
+    font-size:14px;
+  }
+  nav.toc a{color:#fff;text-decoration:none;}
+  nav.toc a:hover{text-decoration:underline;color:var(--accent-light);}
+  nav.toc li{margin-bottom:6px;}
+
+  section{margin-bottom:46px;}
+  h2.sec-title{
+    font-size:21px;
+    color:var(--navy);
+    border-left:6px solid var(--accent);
+    padding:4px 14px;
+    margin:0 0 20px;
+    background:linear-gradient(to right, var(--accent-light), transparent);
+  }
+  h3.sub-title{
+    font-size:16px;
+    color:var(--navy-light);
+    margin:28px 0 12px;
+    border-bottom:1px solid var(--line);
+    padding-bottom:6px;
+  }
+  h4.sub4{
+    font-size:14.5px;
+    color:var(--navy-light);
+    margin:20px 0 10px;
+  }
+
+  p{margin:10px 0;font-size:14.5px;}
+  ul, ol.plain{font-size:14.5px;padding-left:22px;}
+  ul li, ol.plain li{margin-bottom:6px;}
+
+  .callout{
+    background:var(--accent-light);
+    border-left:4px solid var(--accent);
+    padding:14px 18px;
+    border-radius:6px;
+    font-size:14px;
+    margin:14px 0;
+  }
+  .callout b{color:var(--navy);}
+  .callout.info{background:#eef1f7;border-left-color:var(--navy-light);}
+
+  table{
+    width:100%;
+    border-collapse:collapse;
+    margin:14px 0 22px;
+    font-size:13.3px;
+    background:#fff;
+  }
+  caption{
+    text-align:left;
+    font-size:13px;
+    color:var(--muted);
+    margin-bottom:6px;
+    font-style:italic;
+  }
+  th, td{
+    border:1px solid var(--line);
+    padding:9px 11px;
+    text-align:left;
+    vertical-align:top;
+  }
+  thead th{
+    background:var(--navy);
+    color:#fff;
+    font-weight:600;
+    position:sticky;
+    top:0;
+  }
+  tbody tr:nth-child(even){background:#faf9f6;}
+  tbody tr:hover{background:var(--accent-light);}
+  td.center, th.center{text-align:center;}
+  td.num{text-align:center;font-variant-numeric:tabular-nums;}
+  tfoot td{font-weight:700;background:#f2f1ec;}
+
+  .table-scroll{
+    overflow-x:auto;
+    border:1px solid var(--line);
+    border-radius:6px;
+  }
+  .table-scroll table{margin:0;border:none;}
+  .table-scroll th, .table-scroll td{white-space:nowrap;}
+  .table-scroll.tall{max-height:520px;overflow-y:auto;}
+
+  .tag{
+    display:inline-block;
+    padding:2px 9px;
+    border-radius:999px;
+    font-size:11.5px;
+    font-weight:700;
+    color:#fff;
+  }
+  .tag.indep{background:#2d4270;}
+  .tag.ctrl{background:#6b6b6b;}
+  .tag.resp{background:var(--accent);}
+  .tag.sig{background:var(--good);}
+  .tag.nosig{background:#999;}
+
+  .hypo-grid{
+    display:grid;
+    grid-template-columns:70px 1fr;
+    gap:0;
+    border:1px solid var(--line);
+    border-radius:6px;
+    overflow:hidden;
+    margin:14px 0;
+  }
+  .hypo-grid .h-id{
+    background:var(--navy);
+    color:#fff;
+    font-weight:700;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    padding:12px 6px;
+    font-size:13px;
+    text-align:center;
+  }
+  .hypo-grid .h-txt{
+    background:#fff;
+    padding:12px 16px;
+    font-size:14px;
+    border-bottom:1px solid var(--line);
+  }
+  .hypo-grid .h-id{border-bottom:1px solid var(--line);}
+
+  .formula-box{
+    background:#f2f1ec;
+    border:1px dashed var(--navy-light);
+    padding:16px 20px;
+    border-radius:6px;
+    text-align:center;
+    font-size:17px;
+    margin:16px 0;
+    color:var(--navy);
+  }
+
+  .stage-flow{
+    display:flex;
+    align-items:stretch;
+    gap:10px;
+    margin:16px 0 24px;
+    flex-wrap:wrap;
+  }
+  .stage{
+    flex:1;
+    min-width:220px;
+    background:#fff;
+    border:1px solid var(--line);
+    border-top:5px solid var(--accent);
+    border-radius:8px;
+    padding:14px 16px;
+  }
+  .stage h5{margin:0 0 6px;color:var(--navy);font-size:14px;}
+  .stage p{margin:0;font-size:13px;color:var(--text);}
+  .arrow{
+    display:flex;align-items:center;justify-content:center;
+    font-size:22px;color:var(--accent);min-width:24px;
+  }
+
+  footer.doc-footer{
+    margin-top:60px;
+    padding-top:20px;
+    border-top:2px solid var(--line);
+    font-size:12px;
+    color:var(--muted);
+    text-align:center;
+  }
+
+  .badge-row{display:flex;gap:10px;flex-wrap:wrap;margin:10px 0 18px;}
+  .badge{
+    background:#fff;border:1px solid var(--navy-light);color:var(--navy-light);
+    padding:4px 12px;border-radius:999px;font-size:12.5px;font-weight:600;
+  }
+
+  /* ---- Section 6: data entry & stats ---- */
+  .input-row{display:flex;gap:18px;flex-wrap:wrap;margin:14px 0;align-items:center;background:#faf9f6;border:1px solid var(--line);border-radius:8px;padding:14px 18px;}
+  .input-row .field{display:flex;flex-direction:column;gap:4px;}
+  .input-row label{font-size:12.5px;color:var(--navy-light);font-weight:600;}
+  input[type=number]{width:90px;padding:6px 8px;border:1px solid var(--line);border-radius:5px;font-size:13px;}
+  input[type=number].cell-input{width:78px;padding:4px 6px;font-size:12.5px;}
+  .btn{background:var(--navy);color:#fff;border:none;padding:11px 22px;border-radius:6px;cursor:pointer;font-size:14px;font-weight:700;letter-spacing:0.3px;}
+  .btn:hover{background:var(--navy-light);}
+  .btn.secondary{background:#fff;color:var(--navy);border:1px solid var(--navy);}
+  .btn.secondary:hover{background:var(--accent-light);}
+  .btn-row{display:flex;gap:12px;margin:18px 0;flex-wrap:wrap;}
+  .result-wrap{margin-top:22px;display:none;}
+  .result-wrap.show{display:block;}
+  .interp-box{background:#fff;border:1px solid var(--line);border-left:4px solid var(--navy);border-radius:6px;padding:14px 18px;margin:14px 0;font-size:13.8px;}
+  .interp-box ul{margin:6px 0;}
+  .summary-pill-row{display:flex;gap:10px;flex-wrap:wrap;margin:10px 0 16px;}
+  .pill{padding:5px 14px;border-radius:999px;font-size:12.5px;font-weight:700;border:1px solid var(--line);background:#fff;}
+  .pill.formation{color:#8a3a1b;border-color:#e0bba0;background:#fdf1ea;}
+  .pill.degrad{color:#1b5a8a;border-color:#a9cbe8;background:#eaf3fb;}
+  .pill.equil{color:#555;border-color:#ccc;background:#f5f5f5;}
+  .warn-text{color:#a33;font-size:13px;font-weight:600;margin:8px 0;}
+
+  @media print{
+    body{background:#fff;}
+    .page{box-shadow:none;max-width:100%;padding:10px 20px;}
+    nav.toc{break-inside:avoid;}
+    section{break-inside:avoid-page;}
+    thead th{position:static;}
+    .btn-row{display:none;}
+  }
+
+  @media (max-width:720px){
+    .page{padding:24px 18px;}
+    nav.toc ol{columns:1;}
+    .hypo-grid{grid-template-columns:1fr;}
+    .hypo-grid .h-id{border-right:none;}
+  }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <header class="doc-header">
+    <div class="doc-label">Experimental Design Protocol · DOE</div>
+    <h1 class="doc-title">유탕(Deep-fat Frying) 공정 중<br>3-MCPDE 및 GE 생성·분해·이행 거동 규명을 위한 실험설계서</h1>
+    <div class="doc-meta">
+      <span>문서유형: <b>실험계획법(DOE) 설계서 + 데이터 자동분석 도구</b></span>
+      <span>분야: <b>식품화학 · 유지가공학</b></span>
+      <span>설계모델: <b>Taguchi 혼합수준 직교배열 L36 (단일단계)</b></span>
+      <span>작성일: <b>2026-11-17</b></span>
+    </div>
+  </header>
+
+  <nav class="toc">
+    <h2>목차</h2>
+    <ol>
+      <li><a href="#sec0">0. 입력변수 가정값 확정</a></li>
+      <li><a href="#sec1">1. 실험 목적 및 화학적 거동 가설</a></li>
+      <li><a href="#sec2">2. 실험 변수 정의 및 수준(Level) 설정표</a></li>
+      <li><a href="#sec3">3. DOE 모델 선정 및 실험 배치표</a></li>
+      <li><a href="#sec4">4. 시료 채취 및 분석 프로토콜</a></li>
+      <li><a href="#sec5">5. 데이터 해석 및 통계 분석 기준</a></li>
+      <li><a href="#sec6">6. 데이터 입력 및 자동 통계분석</a></li>
+    </ol>
+  </nav>
+
+  <!-- 0. 입력변수 가정값 -->
+  <section id="sec0">
+    <h2 class="sec-title">0. 입력변수 가정값 확정</h2>
+    <p>사용자가 제시한 6개 핵심 영향 요인에 대해 구체값이 지정되지 않은 항목은 아래와 같이 학술적·산업적 표준 범위에 근거하여 가정하였다. 단, 실사용 공정범위를 반영하여 <b>수분함량 70% 이상</b> 및 <b>유탕온도 180°C</b> 조건은 설계에서 제외하였으며, 일부 제품의 실제 가동온도인 <b>237°C</b>를 추가 수준으로 포함하였다.</p>
+    <div class="table-scroll">
+    <table>
+      <thead>
+        <tr><th>구분</th><th>가정 설정값</th><th>근거</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>신유 초기 3-MCPDE/GE 함량</td><td>저함량: 3-MCPDE &lt; 0.5 mg/kg, GE &lt; 1.0 mg/kg (팜유70:카놀라유30 블렌드 기준)<br>고함량: 3-MCPDE ≥ 2.0 mg/kg, GE ≥ 5.0 mg/kg (팜유 100% 기준)</td><td>팜유는 고온 정제공정 및 高 DAG 특성상 GE/3-MCPDE 생성량이 구조적으로 높고, 카놀라유 블렌딩 비율이 높아질수록 DAG 희석효과로 생성량이 낮아짐</td></tr>
+        <tr><td>유탕물 수분함량</td><td>저수분 10% 이하 / 중수분 40~50% <span style="color:var(--muted);">(고수분 70% 이상 — 제외)</span></td><td>실제 생산 대상 식품의 수분범위에 한정(사용자 확인)</td></tr>
+        <tr><td>유탕온도</td><td>160°C / 200°C / 237°C <span style="color:var(--muted);">(180°C — 제외)</span></td><td>160·200°C는 일반 가동범위, 237°C는 일부 고온 유탕 제품의 실제 가동온도(사용자 확인)를 반영</td></tr>
+        <tr><td>원물 재료 조성</td><td>① 전분계-무염 반죽(대조) ② 전분계+NaCl 1.0%(w/w) ③ 새우(갑각류 단백질계)+NaCl 1.0%(w/w)</td><td>Cl⁻ 공여 여부 및 단백질(아미노산·키틴·TMAO 등 갑각류 특이성분) 매트릭스 효과를 분리하기 위한 3수준 설계</td></tr>
+        <tr><td>단일 유탕시간</td><td>1분 / 3분 / 5분</td><td>일반 스낵·전처리 식품의 실제 조리시간 범위</td></tr>
+        <tr><td>누적 유탕시간</td><td>0h(신유) → 8h → 16h → 24h (8시간/일 × 3일)</td><td>업소용 유탕유 1일 가동시간 기준 누적 열산화 모사</td></tr>
+        <tr><td>유지의 종류(블렌드 비율)</td><td>① 팜유 100% ② 팜유 70% + 카놀라유 30% 블렌드</td><td>사용자가 실제 사용하는 두 가지 유지 블렌드를 그대로 비교군으로 설정 — 블렌드 비율 차이에 따른 DAG 함량·불포화도 희석효과를 평가</td></tr>
+      </tbody>
+    </table>
+    </div>
+  </section>
+
+  <!-- 1. 목적 및 가설 -->
+  <section id="sec1">
+    <h2 class="sec-title">1. 실험 목적 및 화학적 거동 가설</h2>
+
+    <h3 class="sub-title">1.1 실험 목적</h3>
+    <p>6개 인자가 3-MCPDE와 GE의 <b>순생성(Net formation)</b>, <b>열분해(Thermal degradation)</b>, <b>수증기 증류(Stripping)</b> 및 <b>유탕물로의 이행(Migration)</b>에 미치는 주효과를 규명한다.</p>
+
+    <div class="stage-flow">
+      <div class="stage"><h5>① 전구체 형성</h5><p>DAG/MAG 가수분해·산화 → 글리시딜 중간체 생성</p></div>
+      <div class="arrow">→</div>
+      <div class="stage"><h5>② Cl⁻ 매개 전환</h5><p>원물 Cl⁻ 공여 → GE 개환반응 → 3-MCPDE 생성</p></div>
+      <div class="arrow">→</div>
+      <div class="stage"><h5>③ 분해·휘발</h5><p>고온·장시간 → 열분해 및 수증기 Stripping</p></div>
+      <div class="arrow">→</div>
+      <div class="stage"><h5>④ 이행</h5><p>유탕유 ↔ 유탕물(흡수유) 간 물질 이동</p></div>
+    </div>
+
+    <h3 class="sub-title">1.2 인자별 핵심 거동 가설</h3>
+    <div class="hypo-grid">
+      <div class="h-id">H1</div>
+      <div class="h-txt"><b>3-MCPDE 생성경로</b> — 원물 재료의 Cl⁻ 공여 여부(NaCl 함유) 및 유지 내 DAG/MAG 전구체 농도가 높을수록, 에폭사이드(글리시딜) 중간체의 염소 개환반응을 통한 3-MCPDE 신규 생성이 가속된다. 즉 GE → 3-MCPDE 전환 경로가 Cl⁻ 농도 의존적으로 활성화될 것으로 가정한다.</div>
+      <div class="h-id">H2</div>
+      <div class="h-txt"><b>GE 수지균형</b> — 누적 유탕시간이 증가할수록 기존 GE는 (a) 열분해, (b) Cl⁻에 의한 3-MCPDE로의 전환, (c) 신규 DAG 산화·탈수에 의한 재생성이 동시에 진행되며, 200°C·장시간 조건에서는 전환/분해 속도가 재생성 속도를 초과하여 GE 순농도가 감소하는 반면, 160°C·단시간 조건에서는 재생성이 우세하여 GE가 누적될 것으로 가정한다. 237°C의 고온 조건에서는 열분해 속도가 급격히 증가하여 GE 순농도가 가장 낮게 나타나거나, 혹은 열분해로 유리된 Cl⁻·에폭사이드가 3-MCPDE로 신속히 전환되어 GE 감소와 3-MCPDE 증가가 동시에 관찰되는 양상(상호전환 우세)을 보일 것으로 가정한다.</div>
+      <div class="h-id">H3</div>
+      <div class="h-txt"><b>수분-휘발/가수분해 효과</b> — 저수분(10%↓) 조건에서는 가수분해보다 열산화 경로가 우세하여 생성량이 상대적으로 낮고, 중수분(40~50%) 조건에서는 TAG/DAG 가수분해 촉진에 따른 MAG/DAG 전구체 풀 증가 효과가 더 뚜렷하게 나타날 것으로 가정한다. 수증기 Stripping 효과가 두드러지는 고수분(70%↑) 조건은 본 설계의 적용범위에서 제외하였다.</div>
+      <div class="h-id">H4</div>
+      <div class="h-txt"><b>유지 블렌드 효과</b> — DAG 함량이 높은 팜유 100%는 GE 신규생성 속도가 빠르고 열안정성이 낮아 고온·장시간 조건에서 GE/3-MCPDE 농도가 가장 높게 나타날 것으로 가정한다. 카놀라유를 30% 블렌딩한 조건은 DAG 희석 및 상대적 항산화제(토코페롤) 함량 증가로 전구체 풀이 작아져, 동일 조건에서 팜유 100% 대비 생성량이 낮을 것으로 가정한다.</div>
+    </div>
+  </section>
+
+  <!-- 2. 변수 정의 -->
+  <section id="sec2">
+    <h2 class="sec-title">2. 실험 변수 정의 및 수준(Level) 설정표</h2>
+    <div class="badge-row">
+      <span class="badge"><span class="tag indep">독립변수 ×6</span></span>
+      <span class="badge"><span class="tag ctrl">통제변수</span></span>
+      <span class="badge"><span class="tag resp">반응변수</span></span>
+    </div>
+    <div class="table-scroll">
+    <table>
+      <thead>
+        <tr><th>변수 구분</th><th>변수명</th><th>수준(Level) 및 범위</th><th>화학적·공정적 선정 근거</th></tr>
+      </thead>
+      <tbody>
+        <tr><td><span class="tag indep">독립 1</span></td><td>신유 초기 3-MCPDE/GE 함량</td><td>저함량(블렌드 기준) / 고함량(팜유100% 기준) (2수준, §0 참조)</td><td>초기 오염물 Baseline이 후속 순생성량(ΔC) 해석의 기준점이 되므로 독립변수로 분리 통제</td></tr>
+        <tr><td><span class="tag indep">독립 2</span></td><td>유탕물 수분함량(%)</td><td>10%↓ / 40~50% (2수준, 70%↑ 제외)</td><td>수분은 가수분해(전구체 생성) 및 수증기 Stripping(휘발 손실) 양방향 기전에 관여하며, 생산 적용범위에 맞추어 2수준으로 한정</td></tr>
+        <tr><td><span class="tag indep">독립 3</span></td><td>유탕온도(°C)</td><td>160 / 200 / 237 (3수준, 180°C 제외)</td><td>GE/3-MCPDE 생성은 Arrhenius 거동을 따르는 열활성화 반응으로, 일반 가동범위(160·200°C) 외에 일부 제품의 실제 고온 가동조건(237°C)을 포함</td></tr>
+        <tr><td><span class="tag indep">독립 4</span></td><td>유탕물 원물 재료 조성</td><td>전분-무염(대조) / 전분+NaCl 1% / 새우(갑각류 단백질)+NaCl 1% (3수준)</td><td>Cl⁻ 공여체 유무 및 갑각류 단백질 매트릭스(아미노산·키틴·TMAO·Maillard 산물)의 교란효과 분리</td></tr>
+        <tr><td><span class="tag indep">독립 5</span></td><td>유탕시간 (단일/누적)</td><td>단일 1/3/5분 × 누적 0/8/16/24h (8h/일×3일)</td><td>단일시간은 1회 조리 중 물질교환량, 누적시간은 유지 자체의 열적 노화도를 결정하는 독립 축으로 분리 설계</td></tr>
+        <tr><td><span class="tag indep">독립 6</span></td><td>유지 블렌드 비율 (DAG 함량 포함)</td><td>팜유 100%(DAG 6~8%, 포화지방산 高) / 팜유70:카놀라유30 블렌드(DAG 저하, 불포화도·항산화제 상대적 高) (2수준)</td><td>DAG/MAG는 GE의 직접 전구체이며, 카놀라유 블렌딩 비율이 DAG 함량 희석 및 열안정성 변화에 미치는 영향을 평가</td></tr>
+        <tr><td><span class="tag ctrl">통제</span></td><td>유탕유량·시료 투입비·보충유 비율 등</td><td>유탕유 10 kg(고정 유탕조, Ø40cm) / 식품:유탕유 = 1:10(w/w) / 신유 보충율 1일 사용량의 10%(w/w) top-up / 전기 히터 고정 / 가열표면적·유면노출면적 고정</td><td>설비·운영조건 변동이 반응변수에 혼입(confounding)되는 것을 방지하기 위해 전 Run 동일 적용</td></tr>
+        <tr><td><span class="tag resp">반응</span></td><td>유탕유 및 흡수유 내 3-MCPDE, GE 함량</td><td>유탕유(mg/kg, 누적시간별) / 흡수유(mg/kg extracted oil, 단일시간별) / 물질수지 회수율(%)</td><td>유탕유-유탕물 간 이행량을 비교하여 Migration과 Net formation을 구분하기 위한 핵심 측정 지표</td></tr>
+      </tbody>
+    </table>
+    </div>
+  </section>
+
+  <!-- 3. DOE 모델 -->
+  <section id="sec3">
+    <h2 class="sec-title">3. 실험계획법(DOE) 모델 선정 및 실험 배치표</h2>
+
+    <h3 class="sub-title">3.1 선정 기법 및 사유</h3>
+    <p>§0의 조건 확정에 따라 본 실험은 6개 인자 중 3개(초기함량, 수분함량, 유지블렌드)가 2수준, 3개(온도, 원물조성, 단일시간)가 3수준인 혼합수준 구조(2³×3³)를 가진다. 완전요인배치(Full Factorial, 2³×3³ = 216 run)는 자원 소모가 과도하므로, 2수준 인자 3개와 3수준 인자 3개에 정확히 대응하는 다구치 혼합수준 직교배열표 <b>L36 (2¹¹×3¹²)</b>의 일부 열을 사용하여 36 Run으로 설계를 축소한다.</p>
+
+    <div class="callout">
+      <b>직교배열 구성:</b> L36 중 2수준 열 3개(초기함량, 수분함량, 유지블렌드)와 3수준 열 3개(온도, 원물조성, 단일시간)만을 사용하며, 더미 레벨 기법 없이 모든 인자가 정수(整數) 수준으로 균형 배치된다. 수학적으로 OA(9, 3⁴, GF(3) 구성)와 OA(4, 2³) 직교배열의 직적(Kronecker product)으로 구성하였으며, 그 결과 36 Run 전체에서 2수준 인자는 각 수준 18회씩, 3수준 인자는 각 수준 12회씩 정확히 균등하게 반복되고, 2수준×2수준, 3수준×3수준, 2수준×3수준 모든 인자쌍의 교차빈도 역시 완전히 균형(각각 9/9/9/9, 4/4/4/4/4/4/4/4/4, 6/6/6/6/6/6)을 이룬다. 이에 따라 Type I·II·III 제곱합이 모두 일치하므로 분산분석 해석이 단순해진다.
+    </div>
+    <div class="callout info">
+      <b>2단계 RSM 생략 안내:</b> 수분함량과 유지블렌드가 2수준으로 한정됨에 따라 해당 인자의 곡률(2차항) 추정이 설계상 불가능하므로, 선행 버전에서 제안한 Box-Behnken RSM 정밀화 단계는 본 설계에서 생략하고 <b>L36 단일단계 주효과 모델</b>로 운용한다. 온도는 3수준(160/200/237°C)이므로 추후 2단계 확장 시 온도에 대해서는 곡률 추정이 가능하다. 180°C·고수분(70%↑) 등 조건을 추가 확장할 경우, 해당 인자도 3수준으로 복원하여 RSM 2단계를 재도입할 수 있다.
+    </div>
+
+    <h3 class="sub-title">3.2 실험 배치표 (L36 직교배열, 36 Run)</h3>
+    <div class="table-scroll tall">
+    <table>
+      <caption>초기함량·수분함량·온도·유지블렌드(2수준) × 원물조성·단일시간(3수준) — §6의 데이터 입력표와 동일한 Run 순서</caption>
+      <thead>
+        <tr><th class="center">Run</th><th>초기함량</th><th>수분함량</th><th class="center">온도(°C)</th><th>원물조성</th><th class="center">단일시간(분)</th><th>유지 블렌드</th></tr>
+      </thead>
+      <tbody id="designBody"><!-- JS로 자동 생성 (RUNS 배열, §6과 동일 소스) --></tbody>
+    </table>
+    </div>
+    <p style="font-size:13px;color:var(--muted);">※ 위 표는 본 문서 하단 §6의 데이터 입력표와 동일한 Run 배열(JavaScript 배열 <code>RUNS</code>)에서 자동 생성되어, 두 표 간 불일치가 발생하지 않는다.</p>
+
+    <h3 class="sub-title">3.3 반복 및 랜덤화 원칙</h3>
+    <ul>
+      <li>Run 투입 순서는 난수표를 이용하여 완전 랜덤화(Complete Randomization)한다. 랜덤화가 불가능한 블록(유지 교체 소요 등)은 <b>Day를 블록변수</b>로 설정하여 ANOVA 모형에 Block 항으로 포함한다.</li>
+      <li>각 Run은 독립된 유지 배치에서 <b>2반복(Biological duplicate)</b> 수행하며, 분석은 반복당 <b>2중 측정(Analytical duplicate)</b>하여 Run당 n=4의 측정값을 확보한다.</li>
+      <li>Run 내 누적시간 샘플링(0/8/16/24h)은 동일 배치 내 순차 채취이므로 랜덤화 대상이 아니나, 1일 중 투입되는 식품 배치의 투입 순서는 랜덤화한다.</li>
+    </ul>
+
+    <div class="badge-row">
+      <span class="badge">유탕유 시료: 36 Run × 2반복 × 4시점 = <b>288건</b></span>
+      <span class="badge">유탕물 시료: 36 Run × 2반복 × 4시점 = <b>288건</b></span>
+      <span class="badge">전체 합계: <b>576건</b></span>
+    </div>
+  </section>
+
+  <!-- 4. 시료 채취 및 분석 -->
+  <section id="sec4">
+    <h2 class="sec-title">4. 시료 채취 및 분석 프로토콜</h2>
+
+    <h3 class="sub-title">4.1 시료 채취 시점 및 대상</h3>
+
+    <h4 class="sub4">① 유탕유 (Frying Oil)</h4>
+    <ul>
+      <li><b>채취 시점:</b> 누적 유탕시간 0h(신유, Baseline), 8h, 16h, 24h의 4개 시점</li>
+      <li><b>채취량:</b> 시점당 100 mL, 상부·중부 2개 깊이에서 혼합 채취(농도 구배 보정)</li>
+      <li><b>냉각 및 보관:</b> 채취 즉시 질소 치환 후 상온 급속 냉각, 분석 전까지 -20°C 차광 보관(산화·분해에 의한 농도 왜곡 방지), 보관기간 2주 이내 분석 완료</li>
+    </ul>
+
+    <h4 class="sub4">② 유탕물 (Fried Food) — 흡수유(Absorbed Oil) 추출</h4>
+    <ul>
+      <li><b>채취 시점:</b> 각 누적시간 구간(0/8/16/24h)의 유지로 조리된 식품을, Run별 지정 단일 유탕시간 조건에 맞추어 조리 직후 채취</li>
+      <li><b>흡수유 추출법:</b> 균질화 후 Soxhlet 또는 가속용매추출(ASE)로 식품 매트릭스 내 지질을 정량 추출, 유탕유와 동일 분석법으로 정량</li>
+      <li><b>물질수지(Mass Balance) 비교:</b> 투입 전 유탕유 총 함량 대비, (유탕유 잔존량 × 잔존 농도) + (식품 흡수유량 × 흡수유 농도) + (추정 휘발/분해 손실분)의 합을 산출하여 회수율(%) 계산. 회수율 90% 미만 시 Stripping(휘발) 경로의 기여가 유의한 것으로 판정</li>
+    </ul>
+
+    <h3 class="sub-title">4.2 기기분석 및 품질지표</h3>
+    <div class="table-scroll">
+    <table>
+      <thead>
+        <tr><th>분석 항목</th><th>분석법</th><th>비고</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>3-MCPDE, GE 정량</td><td>AOCS Official Method Cd 29c-13 (GC-MS/MS, 2단계 알칼리 가수분해 간접법)</td><td>직접법(Cd 29a-13) 병행 가능 시 간접법과 교차검증</td></tr>
+        <tr><td>산가(AV)</td><td>AOCS Cd 3d-63</td><td>유지 가수분해도 지표, DAG/MAG 생성과 연관</td></tr>
+        <tr><td>과산화물가(POV)</td><td>AOCS Cd 8b-90</td><td>1차 산화도 지표</td></tr>
+        <tr><td>총극성물질(TPM)</td><td>AOCS Cd 20-91 또는 극성물질 측정기</td><td>유지 전반적 열화도 지표</td></tr>
+        <tr><td>유지 내 DAG/MAG 함량</td><td>HPLC-ELSD 또는 GC(실릴화 후)</td><td>GE 생성 전구체 풀의 시계열 변화 추적</td></tr>
+        <tr><td>원물 내 염화물(Cl⁻) 함량</td><td>질산은 적정법 또는 이온크로마토그래피(IC)</td><td>Cl⁻ 공여량의 정량적 투입조건 검증</td></tr>
+      </tbody>
+    </table>
+    </div>
+  </section>
+
+  <!-- 5. 통계 분석 -->
+  <section id="sec5">
+    <h2 class="sec-title">5. 데이터 해석 및 통계 분석 기준</h2>
+
+    <h3 class="sub-title">5.1 분산분석(ANOVA) 모형</h3>
+    <ul>
+      <li>L36 직교배열은 모든 인자쌍이 완전히 균형(balanced)을 이루는 설계이므로, 6개 인자(초기함량, 수분함량, 온도, 원물조성, 단일시간, 유지블렌드)에 대해 <b>주효과만을 추정하는 다인자 ANOVA(Main-effects ANOVA)</b>를 적용한다. 2수준 인자(초기함량·수분함량·유지블렌드) 자유도는 각 1, 3수준 인자(온도·원물조성·단일시간) 자유도는 각 2이므로 요인 자유도 합은 9이며, 오차항(Error)은 총제곱합에서 6개 요인의 제곱합을 제외한 잔차로 추정한다(오차 자유도 = 35 − 9 = 26). 이는 인자 간 교호작용이 무시 가능하다는 가정(주효과 모델) 하에서 유효하다.</li>
+      <li>각 요인의 유의성은 F-검정(F = MS<sub>요인</sub>/MS<sub>오차</sub>)으로 판정하며, 유의수준 p&lt;0.05 기준을 적용한다. §6의 자동분석 도구는 이 절차를 그대로 구현한다.</li>
+      <li>누적시간(0/8/16/24h)은 각 Run 내에서 반복측정되는 Sub-plot 요인이므로, 반복측정분산분석(Repeated-measures ANOVA) 또는 선형혼합모형(개체=Run을 Random effect)으로 별도 처리하여 주효과-시간 교호작용(생성/분해 궤적의 조건별 차이)을 검정한다.</li>
+    </ul>
+
+    <h3 class="sub-title">5.2 증감률(ΔC) 계산 및 거동 유형 판별</h3>
+    <div class="formula-box">
+      ΔC (%) &nbsp;=&nbsp; ( C<sub>t</sub> − C<sub>0</sub> ) / C<sub>0</sub> &nbsp;×&nbsp; 100
+    </div>
+    <p style="font-size:13.5px;color:var(--muted);">C₀ = 신유(0h) 초기 함량(해당 Run의 초기함량 수준에 대응하는 Baseline), Cₜ = 측정 시점의 함량</p>
+
+    <div class="table-scroll">
+    <table>
+      <thead>
+        <tr><th>판별 기준</th><th>거동 유형</th><th>해석</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>ΔC ≥ +10%</td><td><b>생성 우세형</b><br>(Net formation dominant)</td><td>신규 생성 속도가 분해·휘발 속도를 초과</td></tr>
+        <tr><td>ΔC ≤ −10%</td><td><b>분해·휘발 우세형</b><br>(Degradation/Stripping dominant)</td><td>열분해 또는 수증기 이행에 의한 손실이 생성을 초과</td></tr>
+        <tr><td>−10% &lt; ΔC &lt; +10%</td><td><b>평형형</b><br>(Dynamic equilibrium)</td><td>생성·소실 속도가 유사하여 순농도 변화 없음</td></tr>
+      </tbody>
+    </table>
+    </div>
+    <p style="font-size:13px;color:var(--muted);">±10% 임계값은 측정 반복오차(Analytical duplicate 변동계수 통상 5~8%)를 고려한 실무적 판별 기준이며, 통계적 가설검정이 아닌 기술적(descriptive) 분류임을 유의한다. Run별 반복측정(n=4)이 모두 확보된 경우 t-검정으로 ΔC≠0 여부를 통계적으로 추가 검증할 수 있다.</p>
+
+    <div class="callout">
+      3-MCPDE와 GE는 Cl⁻ 매개 상호전환(GE → 3-MCPDE) 관계에 있으므로, 개별 화합물의 ΔC 판별과 별도로 몰(mol) 단위로 환산한 <b>총 위해물질 풀(Total hazard pool = 3-MCPDE(mol) + GE(mol))</b>의 증감률을 함께 산출하는 것을 권장한다. 개별 화합물 중 하나는 분해형, 다른 하나는 생성형으로 판별되나 총 풀이 평형 또는 감소형을 보이는 경우, 이는 신규생성이 아닌 <b>상호전환(Interconversion)</b> 경로가 우세함을 의미하는 것으로 해석한다. (몰 환산은 화합물별 지방산 조성에 따라 평균분자량이 달라지므로 본 자동분석 도구에서는 제공하지 않으며, 수동 계산을 권장한다.)
+    </div>
+  </section>
+
+  <!-- 6. 데이터 입력 및 자동 통계분석 -->
+  <section id="sec6">
+    <h2 class="sec-title">6. 데이터 입력 및 자동 통계분석</h2>
+    <p>아래 표에 36개 Run 각각의 3-MCPDE 및 GE 측정값(mg/kg)을 입력하면, §5.1의 주효과 ANOVA와 §5.2의 ΔC 거동유형 판별이 자동으로 계산된다. 측정값은 단일 대표 시점(예: 누적 24h 또는 사용자가 지정한 평가 시점)의 평균값을 입력하는 것을 전제로 한다. 모든 계산은 이 페이지 내 JavaScript로 로컬에서 수행되며, 입력한 데이터는 외부로 전송되지 않는다.</p>
+
+    <h3 class="sub-title">6.1 신유(0h) 기준값(Baseline) 입력</h3>
+    <p style="font-size:13px;color:var(--muted);">§0에서 가정한 범위 내 기본값이 채워져 있다. 실측값이 있으면 아래 값을 직접 수정한다. ΔC(%) 계산 시 각 Run의 "초기함량" 수준(저/고)에 대응하는 기준값이 자동으로 선택된다.</p>
+    <div class="input-row">
+      <div class="field"><label>저함량 기준 3-MCPDE (mg/kg)</label><input type="number" id="baseLowMcpd" value="0.3" step="0.01" min="0"></div>
+      <div class="field"><label>고함량 기준 3-MCPDE (mg/kg)</label><input type="number" id="baseHighMcpd" value="3.0" step="0.01" min="0"></div>
+      <div class="field"><label>저함량 기준 GE (mg/kg)</label><input type="number" id="baseLowGe" value="0.6" step="0.01" min="0"></div>
+      <div class="field"><label>고함량 기준 GE (mg/kg)</label><input type="number" id="baseHighGe" value="7.0" step="0.01" min="0"></div>
+    </div>
+
+    <h3 class="sub-title">6.2 Run별 측정값 입력</h3>
+    <div class="table-scroll tall">
+    <table>
+      <thead>
+        <tr><th class="center">Run</th><th>초기함량</th><th>수분함량</th><th class="center">온도(°C)</th><th>원물조성</th><th class="center">단일시간(분)</th><th>유지 블렌드</th><th class="center">3-MCPDE (mg/kg)</th><th class="center">GE (mg/kg)</th></tr>
+      </thead>
+      <tbody id="dataBody"><!-- JS로 자동 생성 --></tbody>
+    </table>
+    </div>
+
+    <div class="btn-row">
+      <button class="btn" id="runBtn" type="button">통계분석 실행</button>
+      <button class="btn secondary" id="clearBtn" type="button">입력값 초기화</button>
+    </div>
+    <p id="warnMsg" class="warn-text" style="display:none;"></p>
+
+    <div class="result-wrap" id="resultWrap">
+      <h3 class="sub-title">6.3 ANOVA 결과 — 3-MCPDE</h3>
+      <div class="table-scroll" id="anovaMcpd"></div>
+
+      <h3 class="sub-title">6.4 ANOVA 결과 — GE</h3>
+      <div class="table-scroll" id="anovaGe"></div>
+
+      <h3 class="sub-title">6.5 자동 해석 요약</h3>
+      <div class="interp-box" id="interpBox"></div>
+
+      <h3 class="sub-title">6.6 ΔC(%) 및 거동유형 판별</h3>
+      <p style="font-size:13px;color:var(--muted);">입력한 측정값과 §6.1 기준값(해당 Run의 초기함량 수준)을 비교하여 Run별 ΔC(%)와 거동유형을 분류한다(§5.2 기준, ±10% 임계값).</p>
+      <div class="summary-pill-row" id="deltaSummary"></div>
+      <div class="table-scroll tall" id="deltaTable"></div>
+    </div>
+  </section>
+
+  <footer class="doc-footer">
+    본 문서는 L36 직교배열에 기반한 단일단계 주효과 설계로, 6개 인자의 혼합수준 구조(2수준 ×4, 3수준 ×2)와 단일/누적 유탕시간의 이원적 성격을 반영한 실험설계 초안이다.<br>
+    §6의 자동 통계분석은 참고용 1차 평가 도구이며, 공식 보고를 위해서는 전문 통계 소프트웨어(R, SAS, Minitab 등)를 이용한 교차검증을 권장한다.
+  </footer>
+
+</div>
+
+<script>
+/* ============================================================
+   36-Run 설계표 (단일 출처) — §3.2 Run Matrix와 §6 데이터 입력표가
+   이 배열을 공유하므로 두 표 사이에 불일치가 발생하지 않는다.
+   ============================================================ */
+const RUNS = [
+  {run:1,  initLevel:'저', moisture:'저(10%↓)',   temp:'160', material:'전분-무염',  time:'1', oil:'팜유100%'},
+  {run:2,  initLevel:'저', moisture:'중(40~50%)', temp:'160', material:'전분-무염',  time:'1', oil:'팜유70:카놀라유30'},
+  {run:3,  initLevel:'고', moisture:'저(10%↓)',   temp:'160', material:'전분-무염',  time:'1', oil:'팜유70:카놀라유30'},
+  {run:4,  initLevel:'고', moisture:'중(40~50%)', temp:'160', material:'전분-무염',  time:'1', oil:'팜유100%'},
+  {run:5,  initLevel:'저', moisture:'저(10%↓)',   temp:'200', material:'전분-무염',  time:'3', oil:'팜유100%'},
+  {run:6,  initLevel:'저', moisture:'중(40~50%)', temp:'200', material:'전분-무염',  time:'3', oil:'팜유70:카놀라유30'},
+  {run:7,  initLevel:'고', moisture:'저(10%↓)',   temp:'200', material:'전분-무염',  time:'3', oil:'팜유70:카놀라유30'},
+  {run:8,  initLevel:'고', moisture:'중(40~50%)', temp:'200', material:'전분-무염',  time:'3', oil:'팜유100%'},
+  {run:9,  initLevel:'저', moisture:'저(10%↓)',   temp:'237', material:'전분-무염',  time:'5', oil:'팜유100%'},
+  {run:10, initLevel:'저', moisture:'중(40~50%)', temp:'237', material:'전분-무염',  time:'5', oil:'팜유70:카놀라유30'},
+  {run:11, initLevel:'고', moisture:'저(10%↓)',   temp:'237', material:'전분-무염',  time:'5', oil:'팜유70:카놀라유30'},
+  {run:12, initLevel:'고', moisture:'중(40~50%)', temp:'237', material:'전분-무염',  time:'5', oil:'팜유100%'},
+  {run:13, initLevel:'저', moisture:'저(10%↓)',   temp:'200', material:'전분+NaCl', time:'1', oil:'팜유100%'},
+  {run:14, initLevel:'저', moisture:'중(40~50%)', temp:'200', material:'전분+NaCl', time:'1', oil:'팜유70:카놀라유30'},
+  {run:15, initLevel:'고', moisture:'저(10%↓)',   temp:'200', material:'전분+NaCl', time:'1', oil:'팜유70:카놀라유30'},
+  {run:16, initLevel:'고', moisture:'중(40~50%)', temp:'200', material:'전분+NaCl', time:'1', oil:'팜유100%'},
+  {run:17, initLevel:'저', moisture:'저(10%↓)',   temp:'237', material:'전분+NaCl', time:'3', oil:'팜유100%'},
+  {run:18, initLevel:'저', moisture:'중(40~50%)', temp:'237', material:'전분+NaCl', time:'3', oil:'팜유70:카놀라유30'},
+  {run:19, initLevel:'고', moisture:'저(10%↓)',   temp:'237', material:'전분+NaCl', time:'3', oil:'팜유70:카놀라유30'},
+  {run:20, initLevel:'고', moisture:'중(40~50%)', temp:'237', material:'전분+NaCl', time:'3', oil:'팜유100%'},
+  {run:21, initLevel:'저', moisture:'저(10%↓)',   temp:'160', material:'전분+NaCl', time:'5', oil:'팜유100%'},
+  {run:22, initLevel:'저', moisture:'중(40~50%)', temp:'160', material:'전분+NaCl', time:'5', oil:'팜유70:카놀라유30'},
+  {run:23, initLevel:'고', moisture:'저(10%↓)',   temp:'160', material:'전분+NaCl', time:'5', oil:'팜유70:카놀라유30'},
+  {run:24, initLevel:'고', moisture:'중(40~50%)', temp:'160', material:'전분+NaCl', time:'5', oil:'팜유100%'},
+  {run:25, initLevel:'저', moisture:'저(10%↓)',   temp:'237', material:'새우+NaCl', time:'1', oil:'팜유100%'},
+  {run:26, initLevel:'저', moisture:'중(40~50%)', temp:'237', material:'새우+NaCl', time:'1', oil:'팜유70:카놀라유30'},
+  {run:27, initLevel:'고', moisture:'저(10%↓)',   temp:'237', material:'새우+NaCl', time:'1', oil:'팜유70:카놀라유30'},
+  {run:28, initLevel:'고', moisture:'중(40~50%)', temp:'237', material:'새우+NaCl', time:'1', oil:'팜유100%'},
+  {run:29, initLevel:'저', moisture:'저(10%↓)',   temp:'160', material:'새우+NaCl', time:'3', oil:'팜유100%'},
+  {run:30, initLevel:'저', moisture:'중(40~50%)', temp:'160', material:'새우+NaCl', time:'3', oil:'팜유70:카놀라유30'},
+  {run:31, initLevel:'고', moisture:'저(10%↓)',   temp:'160', material:'새우+NaCl', time:'3', oil:'팜유70:카놀라유30'},
+  {run:32, initLevel:'고', moisture:'중(40~50%)', temp:'160', material:'새우+NaCl', time:'3', oil:'팜유100%'},
+  {run:33, initLevel:'저', moisture:'저(10%↓)',   temp:'200', material:'새우+NaCl', time:'5', oil:'팜유100%'},
+  {run:34, initLevel:'저', moisture:'중(40~50%)', temp:'200', material:'새우+NaCl', time:'5', oil:'팜유70:카놀라유30'},
+  {run:35, initLevel:'고', moisture:'저(10%↓)',   temp:'200', material:'새우+NaCl', time:'5', oil:'팜유70:카놀라유30'},
+  {run:36, initLevel:'고', moisture:'중(40~50%)', temp:'200', material:'새우+NaCl', time:'5', oil:'팜유100%'},
+];
+
+const FACTORS = [
+  {key:'initLevel', label:'신유 초기함량'},
+  {key:'moisture',  label:'유탕물 수분함량'},
+  {key:'temp',      label:'유탕온도'},
+  {key:'material',  label:'원물 재료 조성'},
+  {key:'time',      label:'단일 유탕시간'},
+  {key:'oil',       label:'유지 블렌드'},
+];
+
+/* ============================================================
+   통계 함수: 불완전베타함수 기반 F-분포 생존함수(p-value)
+   Numerical Recipes 알고리즘을 포팅, 알려진 F-임계값으로 검증됨
+   (예: F=4.96,df=1,10→p≈0.050 / F=5.85,df=2,20→p≈0.010)
+   ============================================================ */
+function logGamma(x){
+  const g = 7;
+  const p = [
+    0.99999999999980993, 676.5203681218851, -1259.1392167224028,
+    771.32342877765313, -176.61502916214059, 12.507343278686905,
+    -0.13857109526572012, 9.9843695780195716e-6, 1.5056327351493116e-7
+  ];
+  if (x < 0.5) {
+    return Math.log(Math.PI / Math.sin(Math.PI * x)) - logGamma(1 - x);
+  }
+  x -= 1;
+  let a = p[0];
+  const t = x + g + 0.5;
+  for (let i = 1; i < g + 2; i++) a += p[i] / (x + i);
+  return 0.5*Math.log(2*Math.PI) + (x+0.5)*Math.log(t) - t + Math.log(a);
+}
+function betacf(x, a, b){
+  const MAXIT=200, EPS=3e-12, FPMIN=1e-300;
+  const qab=a+b, qap=a+1, qam=a-1;
+  let c=1.0, d=1.0-qab*x/qap;
+  if (Math.abs(d)<FPMIN) d=FPMIN;
+  d=1.0/d; let h=d;
+  for (let m=1;m<=MAXIT;m++){
+    const m2=2*m;
+    let aa = m*(b-m)*x/((qam+m2)*(a+m2));
+    d=1.0+aa*d; if(Math.abs(d)<FPMIN)d=FPMIN;
+    c=1.0+aa/c; if(Math.abs(c)<FPMIN)c=FPMIN;
+    d=1.0/d; h*=d*c;
+    aa = -(a+m)*(qab+m)*x/((a+m2)*(qap+m2));
+    d=1.0+aa*d; if(Math.abs(d)<FPMIN)d=FPMIN;
+    c=1.0+aa/c; if(Math.abs(c)<FPMIN)c=FPMIN;
+    d=1.0/d;
+    const dele=d*c; h*=dele;
+    if (Math.abs(dele-1.0)<EPS) break;
+  }
+  return h;
+}
+function betai(a,b,x){
+  if (x<=0) return 0.0;
+  if (x>=1) return 1.0;
+  const bt = Math.exp(logGamma(a+b)-logGamma(a)-logGamma(b)+a*Math.log(x)+b*Math.log(1-x));
+  if (x < (a+1)/(a+b+2)) return bt*betacf(x,a,b)/a;
+  return 1.0-bt*betacf(1-x,b,a)/b;
+}
+function fSF(f, d1, d2){
+  if (f<=0) return 1.0;
+  const x = d2/(d2+d1*f);
+  return betai(d2/2.0, d1/2.0, x);
+}
+
+/* ============================================================
+   주효과 ANOVA (L36 균형 직교배열 전제: Σ요인SS + 오차SS = 총SS)
+   ============================================================ */
+function computeAnova(values){
+  const n = values.length;
+  const grand = values.reduce((a,b)=>a+b,0)/n;
+  const totalSS = values.reduce((s,y)=>s+(y-grand)*(y-grand),0);
+  let factorRows = [];
+  let sumSS=0, sumDF=0;
+  FACTORS.forEach(f=>{
+    const groups = {};
+    RUNS.forEach((r,i)=>{
+      const lv = r[f.key];
+      if(!groups[lv]) groups[lv]=[];
+      groups[lv].push(values[i]);
+    });
+    const levels = Object.keys(groups);
+    let ss = 0;
+    levels.forEach(lv=>{
+      const arr = groups[lv];
+      const m = arr.reduce((a,b)=>a+b,0)/arr.length;
+      ss += arr.length*(m-grand)*(m-grand);
+    });
+    const df = levels.length-1;
+    factorRows.push({label:f.label, levels:levels.length, ss, df});
+    sumSS += ss; sumDF += df;
+  });
+  const errorSS = Math.max(totalSS - sumSS, 0);
+  const errorDF = (n-1) - sumDF;
+  const errorMS = errorDF>0 ? errorSS/errorDF : NaN;
+  factorRows.forEach(r=>{
+    r.ms = r.ss/r.df;
+    r.F = errorMS>0 ? r.ms/errorMS : NaN;
+    r.p = (errorMS>0 && isFinite(r.F)) ? fSF(r.F, r.df, errorDF) : NaN;
+    r.contrib = totalSS>0 ? (r.ss/totalSS*100) : 0;
+  });
+  return {factorRows, errorSS, errorDF, errorMS, totalSS, totalDF:n-1};
+}
+
+function sigTag(p){
+  if (isNaN(p)) return '<span class="tag nosig">N/A</span>';
+  if (p < 0.01) return '<span class="tag sig">p&lt;0.01 **</span>';
+  if (p < 0.05) return '<span class="tag sig">p&lt;0.05 *</span>';
+  return '<span class="tag nosig">n.s.</span>';
+}
+function fmt(x, d){
+  if (!isFinite(x)) return '—';
+  return x.toFixed(d===undefined?3:d);
+}
+
+function renderAnovaTable(result, compoundLabel){
+  let html = `<table><thead><tr>
+    <th>요인</th><th class="center">수준수</th><th class="center">SS</th><th class="center">df</th>
+    <th class="center">MS</th><th class="center">F</th><th class="center">p-value</th><th class="center">유의성</th><th class="center">기여율(%)</th>
+  </tr></thead><tbody>`;
+  result.factorRows.forEach(r=>{
+    html += `<tr><td>${r.label}</td><td class="num">${r.levels}</td><td class="num">${fmt(r.ss)}</td>
+      <td class="num">${r.df}</td><td class="num">${fmt(r.ms)}</td><td class="num">${fmt(r.F,2)}</td>
+      <td class="num">${isNaN(r.p)?'—':r.p.toFixed(4)}</td><td class="center">${sigTag(r.p)}</td>
+      <td class="num">${fmt(r.contrib,1)}</td></tr>`;
+  });
+  html += `<tr><td>오차(Error)</td><td class="num">—</td><td class="num">${fmt(result.errorSS)}</td>
+    <td class="num">${result.errorDF}</td><td class="num">${fmt(result.errorMS)}</td>
+    <td class="num">—</td><td class="num">—</td><td class="center">—</td><td class="num">—</td></tr>`;
+  html += `</tbody><tfoot><tr><td>합계(Total)</td><td>—</td><td>${fmt(result.totalSS)}</td>
+    <td>${result.totalDF}</td><td>—</td><td>—</td><td>—</td><td>—</td><td>100.0</td></tr></tfoot></table>`;
+  return html;
+}
+
+function computeDeltaC(values, lowBase, highBase){
+  return RUNS.map((r,i)=>{
+    const base = (r.initLevel==='저') ? lowBase : highBase;
+    const dc = (base>0) ? (values[i]-base)/base*100 : NaN;
+    let type;
+    if (isNaN(dc)) type = '계산불가';
+    else if (dc >= 10) type = '생성 우세형';
+    else if (dc <= -10) type = '분해·휘발 우세형';
+    else type = '평형형';
+    return {run:r.run, dc, type};
+  });
+}
+
+function typeTag(type){
+  if (type==='생성 우세형') return `<span class="pill formation">${type}</span>`;
+  if (type==='분해·휘발 우세형') return `<span class="pill degrad">${type}</span>`;
+  if (type==='평형형') return `<span class="pill equil">${type}</span>`;
+  return `<span class="pill equil">${type}</span>`;
+}
+
+function renderDeltaTable(deltaMcpd, deltaGe){
+  let html = `<table><thead><tr>
+    <th class="center">Run</th><th class="center">ΔC 3-MCPDE(%)</th><th>거동유형(3-MCPDE)</th>
+    <th class="center">ΔC GE(%)</th><th>거동유형(GE)</th>
+  </tr></thead><tbody>`;
+  for (let i=0;i<deltaMcpd.length;i++){
+    html += `<tr><td class="center">${deltaMcpd[i].run}</td>
+      <td class="num">${isNaN(deltaMcpd[i].dc)?'—':deltaMcpd[i].dc.toFixed(1)}</td>
+      <td>${typeTag(deltaMcpd[i].type)}</td>
+      <td class="num">${isNaN(deltaGe[i].dc)?'—':deltaGe[i].dc.toFixed(1)}</td>
+      <td>${typeTag(deltaGe[i].type)}</td></tr>`;
+  }
+  html += `</tbody></table>`;
+  return html;
+}
+
+function renderDeltaSummary(deltaMcpd, deltaGe){
+  function count(arr, type){ return arr.filter(d=>d.type===type).length; }
+  const types = ['생성 우세형','분해·휘발 우세형','평형형'];
+  let html = '';
+  html += `<span class="pill" style="background:#1b2a4a;color:#fff;border-color:#1b2a4a;">3-MCPDE 요약</span>`;
+  types.forEach(t=> html += typeTag(t) + ` × ${count(deltaMcpd,t)}건&nbsp;&nbsp;` );
+  html += `<br><span class="pill" style="background:#1b2a4a;color:#fff;border-color:#1b2a4a;margin-top:8px;">GE 요약</span>`;
+  types.forEach(t=> html += typeTag(t) + ` × ${count(deltaGe,t)}건&nbsp;&nbsp;` );
+  return html;
+}
+
+function buildInterpretation(resMcpd, resGe){
+  function sigList(result){
+    return result.factorRows
+      .filter(r=>!isNaN(r.p) && r.p<0.05)
+      .sort((a,b)=>b.contrib-a.contrib);
+  }
+  const sigM = sigList(resMcpd);
+  const sigG = sigList(resGe);
+  let html = '<ul>';
+  if (sigM.length){
+    html += `<li><b>3-MCPDE</b>: 통계적으로 유의한(p&lt;0.05) 요인은 `
+      + sigM.map(r=>`<b>${r.label}</b>(기여율 ${r.contrib.toFixed(1)}%, p=${r.p.toFixed(4)})`).join(', ')
+      + ' 순이다.</li>';
+  } else {
+    html += '<li><b>3-MCPDE</b>: 유의수준 p&lt;0.05에서 통계적으로 유의한 요인이 발견되지 않았다.</li>';
+  }
+  if (sigG.length){
+    html += `<li><b>GE</b>: 통계적으로 유의한(p&lt;0.05) 요인은 `
+      + sigG.map(r=>`<b>${r.label}</b>(기여율 ${r.contrib.toFixed(1)}%, p=${r.p.toFixed(4)})`).join(', ')
+      + ' 순이다.</li>';
+  } else {
+    html += '<li><b>GE</b>: 유의수준 p&lt;0.05에서 통계적으로 유의한 요인이 발견되지 않았다.</li>';
+  }
+  html += '<li>본 결과는 요인 간 교호작용을 무시한 주효과 모델(Main-effects model) 기준이며, 오차항에는 2인자 교호작용 효과가 혼입되어 있을 수 있다. 교호작용 검정이 필요한 경우 전문 통계 소프트웨어에서 교호작용 항을 포함한 모형으로 재분석할 것을 권장한다.</li>';
+  html += '</ul>';
+  return html;
+}
+
+/* ---------------- 테이블 렌더링(초기 로드) ---------------- */
+function renderDesignBody(){
+  const tbody = document.getElementById('designBody');
+  tbody.innerHTML = RUNS.map(r=>`<tr>
+    <td class="center">${r.run}</td><td>${r.initLevel}</td><td>${r.moisture}</td>
+    <td class="center">${r.temp}</td><td>${r.material}</td><td class="center">${r.time}</td><td>${r.oil}</td>
+  </tr>`).join('');
+}
+function renderDataBody(){
+  const tbody = document.getElementById('dataBody');
+  tbody.innerHTML = RUNS.map(r=>`<tr>
+    <td class="center">${r.run}</td><td>${r.initLevel}</td><td>${r.moisture}</td>
+    <td class="center">${r.temp}</td><td>${r.material}</td><td class="center">${r.time}</td><td>${r.oil}</td>
+    <td class="center"><input type="number" class="cell-input" id="m-${r.run}" step="0.01" min="0"></td>
+    <td class="center"><input type="number" class="cell-input" id="g-${r.run}" step="0.01" min="0"></td>
+  </tr>`).join('');
+}
+
+function showWarn(msg){
+  const w = document.getElementById('warnMsg');
+  w.textContent = msg;
+  w.style.display = 'block';
+}
+function hideWarn(){
+  document.getElementById('warnMsg').style.display = 'none';
+}
+
+function runAnalysis(){
+  hideWarn();
+  const mcpd = [], ge = [];
+  for (const r of RUNS){
+    const mv = parseFloat(document.getElementById('m-'+r.run).value);
+    const gv = parseFloat(document.getElementById('g-'+r.run).value);
+    if (isNaN(mv) || isNaN(gv)){
+      showWarn(`Run ${r.run}의 3-MCPDE 또는 GE 측정값이 입력되지 않았습니다. 36개 Run 전체 입력이 필요합니다.`);
+      document.getElementById('resultWrap').classList.remove('show');
+      return;
+    }
+    mcpd.push(mv); ge.push(gv);
+  }
+  const lowM = parseFloat(document.getElementById('baseLowMcpd').value);
+  const highM = parseFloat(document.getElementById('baseHighMcpd').value);
+  const lowG = parseFloat(document.getElementById('baseLowGe').value);
+  const highG = parseFloat(document.getElementById('baseHighGe').value);
+
+  const resMcpd = computeAnova(mcpd);
+  const resGe = computeAnova(ge);
+  document.getElementById('anovaMcpd').innerHTML = renderAnovaTable(resMcpd, '3-MCPDE');
+  document.getElementById('anovaGe').innerHTML = renderAnovaTable(resGe, 'GE');
+  document.getElementById('interpBox').innerHTML = buildInterpretation(resMcpd, resGe);
+
+  if ([lowM,highM,lowG,highG].some(v=>isNaN(v) || v<=0)){
+    document.getElementById('deltaSummary').innerHTML = '';
+    document.getElementById('deltaTable').innerHTML = '<p class="warn-text">기준값(Baseline)이 올바르게 입력되지 않아 ΔC를 계산할 수 없습니다. §6.1 기준값을 확인하세요.</p>';
+  } else {
+    const dM = computeDeltaC(mcpd, lowM, highM);
+    const dG = computeDeltaC(ge, lowG, highG);
+    document.getElementById('deltaSummary').innerHTML = renderDeltaSummary(dM, dG);
+    document.getElementById('deltaTable').innerHTML = renderDeltaTable(dM, dG);
+  }
+
+  document.getElementById('resultWrap').classList.add('show');
+}
+
+function clearInputs(){
+  RUNS.forEach(r=>{
+    document.getElementById('m-'+r.run).value = '';
+    document.getElementById('g-'+r.run).value = '';
+  });
+  document.getElementById('resultWrap').classList.remove('show');
+  hideWarn();
+}
+
+document.addEventListener('DOMContentLoaded', function(){
+  renderDesignBody();
+  renderDataBody();
+  document.getElementById('runBtn').addEventListener('click', runAnalysis);
+  document.getElementById('clearBtn').addEventListener('click', clearInputs);
+});
+</script>
+
+</body>
+</html>
